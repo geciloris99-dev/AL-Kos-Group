@@ -1,0 +1,1809 @@
+<!-- <!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AL-Kos Group - Zgjidhjet Profesionale të Arkitekturës</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset dhe Variabla Globale */
+        :root {
+            --primary: #1a1a1a;           
+            --secondary: #e1b100;         
+            --accent: #4c4c4c;            
+            --light: #f4f4f4;             
+            --dark: #111111;              
+            --text: #2b2b2b;              
+            --text-light: #7a7a7a;        
+            --transition: all 0.3s ease;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --max-width: 1200px;
+        }     
+        
+        /* Admin Panel - Shtuar vetëm kjo */
+        .admin-panel {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1002;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .admin-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        
+        .admin-btn:hover {
+            background: #d4a200;
+            transform: translateY(-2px);
+        }
+        
+        .logout-btn {
+            background: #c0392b !important;
+        }
+        
+        /* Marketplace Modal */
+        .marketplace-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1003;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            max-width: 1200px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--secondary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1004;
+            font-size: 1.2rem;
+            border: none;
+        }
+
+        .modal-close:hover {
+            background: #c0392b;
+        }
+
+        .modal-header {
+            padding: 40px 40px 20px;
+            background: linear-gradient(135deg, var(--dark), var(--primary));
+            color: white;
+            position: relative;
+        }
+
+        .modal-header h2 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-category {
+            display: inline-block;
+            background: var(--secondary);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        .modal-body {
+            padding: 40px;
+        }
+
+        .category-description {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 40px;
+            line-height: 1.8;
+        }
+
+        /* Projects Grid in Modal */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid #eee;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .project-img {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .project-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .project-card:hover .project-img img {
+            transform: scale(1.05);
+        }
+
+        .project-info {
+            padding: 20px;
+        }
+
+        .project-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .project-info p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .project-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .project-price {
+            color: var(--secondary);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .project-size {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Butoni "Shiko të gjitha" */
+        .view-all-btn {
+            background: var(--secondary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            margin-top: 10px;
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .view-all-btn:hover {
+            background: #d4a200;
+            transform: translateY(-2px);
+        }
+    </style>
+    <!-- Shto CSS-in tuaj tjetër këtu -->
+    <link rel="stylesheet" href="stylealb.css">
+</head>
+<body>
+    <!-- Marketplace Modal -->
+    <div id="marketplaceModal" class="marketplace-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeMarketplace()">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="modal-header" id="modalHeader">
+                <!-- Header content will be filled by JavaScript -->
+            </div>
+            
+            <div class="modal-body" id="modalBody">
+                <!-- Body content will be filled by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel - Shtuar vetëm kjo -->
+    <div class="admin-panel">
+        <?php if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true): ?>
+            <a href="admin/dashboard.php" class="admin-btn">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="admin/logout.php" class="admin-btn logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        <?php else: ?>
+            <a href="admin/login.php" class="admin-btn">
+                <i class="fas fa-user-shield"></i> Admin Login
+            </a>
+        <?php endif; ?>
+    </div>
+
+    <!-- Language Toggle -->
+    <div class="language-toggle">
+        <button class="lang-btn active" id="sq-btn">SQ</button>
+        <button class="lang-btn" id="en-btn">EN</button>
+    </div>
+    
+    <script>
+        document.getElementById("sq-btn").addEventListener("click", function() {
+            window.location.href = "indeks.html";
+        });
+    
+        document.getElementById("en-btn").addEventListener("click", function() {
+            window.location.href = "indeksang.html";
+        });
+    </script>
+
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <img src="alkos2.png" alt="AL-Kos Group Logo">
+                <div class="logo-text">
+                    <h1>AL-KOS <span>GROUP</span></h1>
+                </div>
+            </div>
+            
+            <button class="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <nav>
+                <ul>
+                    <li><a href="#home">Kryefaqja</a></li>
+                    <li><a href="#about">Rreth Nesh</a></li>
+                    <li><a href="#services">Shërbimet</a></li>
+                    <li><a href="#portfolio">Portofolio</a></li>
+                    <li><a href="#contact">Kontakt</a></li>             
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Zgjidhje Inovative të Arkitekturës</h1>
+            <p>AL-Kos Group ofron zgjidhje të personalizuara dhe cilësore në fushën e arkitekturës, dizajnit dhe ndërtimit për klientët tanë.</p>
+            <a href="#contact" class="btn">Na Kontaktoni</a>
+        </div>
+    </section>
+
+    <!-- Rreth Nesh -->
+    <section class="about" id="about">
+        <div class="section-title">
+            <h2>Rreth Nesh</h2>
+        </div>
+        <div class="about-container">
+            <div class="about-content">
+                <h3>15 Vjet Eksperiencë në Industrinë e Arkitekturës</h3>
+                <p>AL-Kos Group është një kompani e specializuar në arkitekturë, dizajn të brendshëm dhe ndërtime me një eksperiencë prej më shumë se 15 vjetësh në treg. Ne kemi realizuar projekte të shumta në shkallë vendi dhe ndërkombëtare.</p>
+                <p>Filosofia jonë është të krijojmë hapësira të frytshme, funksionale dhe estetikisht të këndshme që përmbushin nevojat dhe dëshirat e klientëve tanë.</p>
+                <div class="about-features">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-medal"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>Cilësia e Garantuar</h4>
+                            <p>Standarde të larta të cilësisë në çdo projekt</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>Dizajn Inovativ</h4>
+                            <p>Zgjidhje unike dhe kreative për çdo sfidë</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>Ekip Profesional</h4>
+                            <p>Ekspertë të kualifikuar me njohuri të thella</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h4>Në Kohën e Duhur</h4>
+                            <p>Përmbushje e afateve pa kompromis në cilësi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="about-img">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Rreth AL-Kos Group">
+            </div>
+        </div>
+    </section>
+
+    <!-- Shërbimet -->
+    <section class="services" id="services">
+        <div class="section-title">
+            <h2>Shërbimet Tona</h2>
+        </div>
+        <div class="services-container">
+            <div class="service-card">
+                <div class="service-img">
+                    <img src="https://images.unsplash.com/photo-1600607688969-a5bfcd646154?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Dizajn Arkitektonik">
+                </div>
+                <div class="service-content">
+                    <h3>Dizajn Arkitektonik</h3>
+                    <p>Krijimi i planeve dhe vizatimeve arkitektonike për projekte të ndryshme duke përfshirë banesa, objekte komerciale dhe institucione.</p>
+                    <a href="#" class="read-more">Mëso më shumë <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="service-card">
+                <div class="service-img">
+                    <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1400&q=80" alt="Dizajn i Brendshëm">
+                </div>
+                <div class="service-content">
+                    <h3>Dizajn i Brendshëm</h3>
+                    <p>Planifikimi dhe dizajnimi i hapësirave të brendshme për të krijuar ambiente komode, funksionale dhe estetikisht të këndshme.</p>
+                    <a href="#" class="read-more">Mëso më shumë <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="service-card">
+                <div class="service-img">
+                    <img src="https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Menaxhimi i Projekteve">
+                </div>
+                <div class="service-content">
+                    <h3>Menaxhimi i Projekteve</h3>
+                    <p>Menaxhimi i plotë i projekteve të ndërtimit nga koncepti deri në përfundimin përfundimtar duke siguruar cilësinë dhe afatet.</p>
+                    <a href="#" class="read-more">Mëso më shumë <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portofolio -->
+    <section class="portfolio" id="portfolio">
+        <div class="section-title">
+            <h2>Portofolio Jonë</h2>
+        </div>
+        <div class="portfolio-container">
+            <div class="portfolio-filter">
+                <button class="filter-btn active" data-filter="all">Të Gjitha</button>
+                <button class="filter-btn" data-filter="residential">Banesa</button>
+                <button class="filter-btn" data-filter="commercial">Komerciale</button>
+                <button class="filter-btn" data-filter="interior">Dizajn i Brendshëm</button>
+            </div>
+            <div class="portfolio-grid">
+                <?php
+                $projects_rs = getAllProjects($conn);
+                if ($projects_rs && mysqli_num_rows($projects_rs) > 0):
+                    while ($p = mysqli_fetch_assoc($projects_rs)):
+                        $category = $p['kategoria'] ?: 'other';
+                        $img = !empty($p['foto']) ? 'uploads/' . $p['foto'] : 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1470&q=80';
+                        $title = htmlspecialchars($p['titulli']);
+                        $desc = htmlspecialchars($p['pershkrimi']);
+                        $project_id = $p['id'];
+                ?>
+                <div class="portfolio-item" data-category="<?php echo $category; ?>">
+                    <img src="<?php echo $img; ?>" alt="<?php echo $title; ?>" class="portfolio-img">
+                    <div class="portfolio-overlay">
+                        <h3><?php echo $title; ?></h3>
+                        <p><?php echo mb_strimwidth($desc, 0, 80, '...'); ?></p>
+                        
+                        <?php if ($category == 'residential'): ?>
+                            <button class="view-all-btn" onclick="openResidentialMarketplace()">
+                                <i class="fas fa-building"></i> Shiko të gjitha banesat
+                            </button>
+                        <?php else: ?>
+                            <a href="#"><i class="fas fa-search"></i></a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <?php
+                    endwhile;
+                else:
+                ?>
+                <div style="text-align:center;padding:40px;width:100%;">
+                    <i class="fas fa-project-diagram fa-3x" style="color:#ddd;margin-bottom:20px;"></i>
+                    <h3>Nuk ka projekte të regjistruara</h3>
+                    <p>Shtoni projekte nga paneli i administratorit për t'i parë këtu.</p>
+                </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </section>
+   
+   
+    <!-- Testimoniale -->
+    <section class="testimonials">
+        <div class="section-title">
+            <h2>Çfarë Thonë Klientët Tanë</h2>
+        </div>
+        <div class="testimonials-container">
+            <div class="testimonial-slider">
+                <div class="testimonial-slide">
+                    <div class="client-img">
+                        <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="Klient 1">
+                    </div>
+                    <div class="client-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="client-text">"AL-Kos Group transformoi vizionin tim në realitet. Vila jonë e re është pikërisht ajo që kishim imagjinuar dhe edhe më shumë. Professionalizmi dhe përkushtimi i tyre ishin të jashtëzakonshëm."</p>
+                    <div class="client-info">
+                        <h4>Agron Berisha</h4>
+                        <p>Klient, Projekt Banimi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kontakt -->
+    <section class="contact" id="contact">
+        <div class="section-title">
+            <h2>Na Kontaktoni</h2>
+        </div>
+        <div class="contact-container">
+            <div class="contact-info">
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="contact-text">
+                        <h3>Adresa</h3>
+                        <p>Rr. "Muharrem Fejza",Pristine, Kosova</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div class="contact-text">
+                        <h3>Telefoni</h3>
+                        <a href="tel:+355123456789">+383 43 506 279</a>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="contact-text">
+                        <h3>Email</h3>
+                        <a href="mailto:info@alkosgroup.com">info@alkosgroup.com</a>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="contact-text">
+                        <h3>Orari i Punës</h3>
+                        <p>E Hënë - E Premte: 08:00 - 17:00</p>
+                        <p>E Shtunë: 09:00 - 13:00</p>
+                    </div>
+                </div>
+            </div>
+            <div class="contact-form">
+                <form action="process_contact.php" method="POST">
+                    <div class="form-group">
+                        <label for="name">Emri i Plotë</label>
+                        <input type="text" id="name" name="name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Telefoni</label>
+                        <input type="tel" id="phone" name="phone" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subjekti</label>
+                        <input type="text" id="subject" name="subject" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Mesazhi</label>
+                        <textarea id="message" name="message" class="form-control" required></textarea>
+                    </div>
+                    <button type="submit" class="btn">Dërgo Mesazhin</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <div class="logo">
+                    <img src="alkos2.png" alt="AL-Kos Group Logo">
+                    <div class="logo-text">
+                        <h1>AL-KOS <span>GROUP</span></h1> 
+                    </div>
+                </div>
+                <p>AL-Kos Group është një kompani e specializuar në arkitekturë, dizajn të brendshëm dhe ndërtime me një eksperiencë prej më shumë se 15 vjetësh në treg.</p>
+                <div class="footer-social">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h3>Shërbimet</h3>
+                <ul class="footer-links">
+                    <li><a href="#services">Dizajn Arkitektonik</a></li>
+                    <li><a href="#services">Dizajn i Brendshëm</a></li>
+                    <li><a href="#services">Menaxhimi i Projekteve</a></li>
+                    <li><a href="#services">Konsulencë Ndërtimi</a></li>
+                    <li><a href="#services">Ristrukturim dhe Renovim</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Lidhje të Shpejta</h3>
+                <ul class="footer-links">
+                    <li><a href="#home">Kryefaqja</a></li>
+                    <li><a href="#about">Rreth Nesh</a></li>
+                    <li><a href="#services">Shërbimet</a></li>
+                    <li><a href="#portfolio">Portofolio</a></li>
+                    <li><a href="#contact">Kontakt</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Lajme dhe Blog</h3>
+                <p>Regjistrohu për lajmet dhe ofertat tona të fundit.</p>
+                <form action="process_newsletter.php" method="POST" class="newsletter-form">
+                    <input type="email" name="email" placeholder="Emaili juaj" class="form-control" required>
+                    <button type="submit" class="btn">Regjistrohu</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 AL-Kos Group. Të gjitha të drejtat e rezervuara.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Marketplace Data for Residential
+        const residentialProjects = {
+            title: "Banesat Tona",
+            category: "Banesa",
+            description: "Eksploroni koleksionin tonë të banesave të dizajnuara me pasion dhe profesionalizëm. Çdo projekt është unik dhe i përshtatur nevojave specifike të klientëve tanë. Zgjidhni banesën që përshtatet më mirë me stilin tuaj të jetesës.",
+            projects: [
+                {
+                    title: "Banesa Moderne 3+1",
+                    image: "https://images.unsplash.com/photo-1600607688969-a5bfcd646154?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80",
+                    description: "Banesë moderne me 3 dhoma gjumi, 1 banjo, kuzhinë të hapur dhe ballkon të gjerë. Ideal për familje.",
+                    price: "€120,000",
+                    size: "120 m²",
+                    rooms: "3+1",
+                    location: "Prishtinë"
+                },
+                {
+                    title: "Vilë Luksoze me Pamje",
+                    image: "https://images.unsplash.com/photo-1600566752355-35792bedcfea?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80",
+                    description: "Vilë dykatëshe luksoze me pishinë private, kopsht të madh dhe pamje panoramike. Komplet e mobiluar.",
+                    price: "€350,000",
+                    size: "280 m²",
+                    rooms: "5+3",
+                    location: "Pejë"
+                },
+                {
+                    title: "Apartament Penthouse",
+                    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80",
+                    description: "Apartament luksoz në katin e fundit me terracë private dhe pamje të plotë të qytetit. Standard premium.",
+                    price: "€250,000",
+                    size: "150 m²",
+                    rooms: "3+2",
+                    location: "Prishtinë"
+                },
+                {
+                    title: "Banesë Familjare",
+                    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1453&q=80",
+                    description: "Banesë e përshtatur për familje me fëmijë, me hapësira të gjera dhe oborr të sigurt për fëmijët.",
+                    price: "€180,000",
+                    size: "160 m²",
+                    rooms: "4+2",
+                    location: "Gjilan"
+                },
+                {
+                    title: "Studio Apartment",
+                    image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?ixlib=rb-4.0.3&auto=format&fit=crop&w=1480&q=80",
+                    description: "Studio modern për individë ose çifte, me dizajn të mençur për maksimizimin e hapësirës.",
+                    price: "€80,000",
+                    size: "60 m²",
+                    rooms: "1",
+                    location: "Prishtinë"
+                },
+                {
+                    title: "Banesë me Objekt",
+                    image: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?ixlib=rb-4.0.3&auto=format&fit=crop&w=1465&q=80",
+                    description: "Banesë e pavarur me garazh dhe oborr privat, ideal për jashtë qytetit. Plotësisht e izoluar.",
+                    price: "€200,000",
+                    size: "200 m²",
+                    rooms: "3+2",
+                    location: "Ferizaj"
+                },
+                {
+                    title: "Banesë Dykateshe",
+                    image: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80",
+                    description: "Banesë elegante dykateshe me shkallë të brendshme dhe dy ballkone. Dizajn klasik me të reja.",
+                    price: "€220,000",
+                    size: "180 m²",
+                    rooms: "4+2",
+                    location: "Mitrovicë"
+                },
+                {
+                    title: "Apartament me Qera",
+                    image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80",
+                    description: "Apartament i përshtatshëm për investim, me qera të garantuara dhe menaxhim profesional.",
+                    price: "€95,000",
+                    size: "75 m²",
+                    rooms: "2+1",
+                    location: "Prishtinë"
+                }
+            ]
+        };
+
+        // Open Residential Marketplace
+        function openResidentialMarketplace() {
+            const modal = document.getElementById('marketplaceModal');
+            const modalHeader = document.getElementById('modalHeader');
+            const modalBody = document.getElementById('modalBody');
+            
+            // Update header
+            modalHeader.innerHTML = `
+                <h2>${residentialProjects.title}</h2>
+                <div class="modal-category">${residentialProjects.category}</div>
+            `;
+            
+            // Update body
+            modalBody.innerHTML = `
+                <p class="category-description">${residentialProjects.description}</p>
+                <div class="projects-grid">
+                    ${residentialProjects.projects.map(project => `
+                        <div class="project-card">
+                            <div class="project-img">
+                                <img src="${project.image}" alt="${project.title}">
+                            </div>
+                            <div class="project-info">
+                                <h3>${project.title}</h3>
+                                <p>${project.description}</p>
+                                <div class="project-details">
+                                    <span class="project-price">${project.price}</span>
+                                    <span class="project-size">${project.size} | ${project.rooms} | ${project.location}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            // Show modal
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close Marketplace
+        function closeMarketplace() {
+            const modal = document.getElementById('marketplaceModal');
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const nav = document.querySelector('nav');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            nav.classList.toggle('active');
+            mobileMenuBtn.innerHTML = nav.classList.contains('active') ? 
+                '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('nav ul li a').forEach(link => {
+            link.addEventListener('click', () => {
+                nav.classList.remove('active');
+                mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+            });
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                document.querySelector('header').style.background = 'rgba(255, 255, 255, 0.95)';
+                document.querySelector('header').style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.1)';
+            } else {
+                document.querySelector('header').style.background = 'white';
+                document.querySelector('header').style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.1)';
+            }
+        });
+
+        // Portfolio filter
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const portfolioItems = document.querySelectorAll('.portfolio-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterBtns.forEach(btn => btn.classList.remove('active'));
+                // Add active class to clicked button
+                btn.classList.add('active');
+                
+                const filter = btn.getAttribute('data-filter');
+                
+                portfolioItems.forEach(item => {
+                    if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Close modal on ESC key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeMarketplace();
+            }
+        });
+
+        // Close modal on outside click
+        document.getElementById('marketplaceModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeMarketplace();
+            }
+        });
+
+        // Add hover effect to portfolio items
+        document.querySelectorAll('.portfolio-item').forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+                this.style.boxShadow = '0 15px 30px rgba(0, 0, 0, 0.2)';
+            });
+            
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = 'none';
+            });
+        });
+    </script>
+</body>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: var(--text);
+        background-color: #3d3d3d;
+        overflow-x: hidden;
+    }
+        /* Language Toggle */
+        .language-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1001;
+        display: flex;
+        gap: 10px;
+    }
+    
+    .lang-btn {
+        background: rgba(255, 255, 255, 0.8);
+        border: none;
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+    
+    .lang-btn:hover {
+        background: var(--secondary);
+        color: rgb(255, 255, 255);
+    }
+    
+    .lang-btn.active {
+        background: var(--secondary);
+        color: white;
+    }
+    
+    
+
+    /* Header */
+    
+    header {
+        background-color: rgb(190, 190, 190);
+        box-shadow: var(--shadow);
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+        transition: var(--transition);
+    }
+
+    .header-container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+    }
+
+    .logo img {
+        height: 50px;
+        margin-right: 10px;
+    }
+
+    .logo-text h1 {
+        font-size: 1.5rem;
+        color: var(--primary);
+    }
+
+    .logo-text span {
+        color: var(--secondary);
+    }
+
+    nav ul {
+        display: flex;
+        list-style: none;
+    }
+
+    nav ul li {
+        margin-left: 2rem;
+    }
+
+    nav ul li a {
+        text-decoration: none;
+        color: var(--dark);
+        font-weight: 600;
+        transition: var(--transition);
+        position: relative;
+    }
+
+    nav ul li a:hover {
+        color: var(--secondary);
+    }
+
+    nav ul li a::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        background: var(--secondary);
+        bottom: -5px;
+        left: 0;
+        transition: var(--transition);
+    }
+
+    nav ul li a:hover::after {
+        width: 100%;
+    }
+
+    .mobile-menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--primary);
+    }
+    
+
+    /* Hero Section */
+    .hero {
+        height: 100vh;
+        background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1487958449943-2429e8be8625?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80') no-repeat center center/cover;
+        display: flex;
+        align-items: center;
+        text-align: center;
+        color: rgb(255, 255, 255);
+        padding-top: 80px;
+    }
+
+    .hero-content {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .hero h1 {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        animation: fadeInDown 1s ease;
+    }
+
+    .hero p {
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        animation: fadeInUp 1s ease;
+    }
+
+    .btn {
+        display: inline-block;
+        background: var(--secondary);
+        color: white;
+        padding: 0.8rem 2rem;
+        border: none;
+        border-radius: 5px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        text-decoration: none;
+        animation: fadeIn 1.5s ease;
+    }
+
+    .btn:hover {
+        background: #c0392b;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Seksioni Rreth Nesh */
+    .about {
+        padding: 5rem 2rem;
+        background-color: white;
+    }
+
+    .section-title {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .section-title h2 {
+        font-size: 2.5rem;
+        color: var(--primary);
+        position: relative;
+        display: inline-block;
+    }
+
+    .section-title h2::after {
+        content: '';
+        position: absolute;
+        width: 50%;
+        height: 3px;
+        background: var(--secondary);
+        bottom: -10px;
+        left: 25%;
+    }
+
+    .about-container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: center;
+    }
+
+    .about-img img {
+        width: 100%;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+    }
+
+    .about-content h3 {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+        color: var(--primary);
+    }
+
+    .about-content p {
+        margin-bottom: 1.5rem;
+        color: var(--text-light);
+    }
+
+    .about-features {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .feature-icon {
+        background: var(--accent);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        flex-shrink: 0;
+    }
+
+    .feature-text h4 {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Seksioni Shërbimet */
+    .services {
+        padding: 5rem 2rem;
+        background-color: var(--light);
+    }
+
+    .services-container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .service-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+    }
+
+    .service-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .service-img {
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .service-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+
+    .service-card:hover .service-img img {
+        transform: scale(1.1);
+    }
+
+    .service-content {
+        padding: 1.5rem;
+    }
+
+    .service-content h3 {
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+        color: var(--primary);
+    }
+
+    .service-content p {
+        color: var(--text-light);
+        margin-bottom: 1.5rem;
+    }
+
+    .read-more {
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .read-more i {
+        margin-left: 5px;
+        transition: var(--transition);
+    }
+
+    .read-more:hover i {
+        transform: translateX(5px);
+    }
+
+    /* Seksioni Portofolio */
+    .portfolio {
+        padding: 5rem 2rem;
+        background-color: white;
+    }
+
+    .portfolio-container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+    }
+
+    .portfolio-filter {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 3rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        background: none;
+        border: none;
+        padding: 0.5rem 1.5rem;
+        margin: 0 0.5rem;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text-light);
+        transition: var(--transition);
+        border-radius: 30px;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+        background: var(--secondary);
+        color: white;
+    }
+
+    .portfolio-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .portfolio-item {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 250px;
+        transition: var(--transition);
+    }
+
+    .portfolio-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+
+    .portfolio-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(44, 62, 80, 0.9);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        transition: var(--transition);
+        text-align: center;
+        padding: 20px;
+    }
+
+    .portfolio-item:hover .portfolio-overlay {
+        opacity: 1;
+    }
+
+    .portfolio-item:hover .portfolio-img {
+        transform: scale(1.1);
+    }
+
+    .portfolio-overlay h3 {
+        color: white;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        transform: translateY(20px);
+        transition: var(--transition);
+    }
+
+    .portfolio-overlay p {
+        color: var(--light);
+        margin-bottom: 1rem;
+        transform: translateY(20px);
+        transition: var(--transition);
+    }
+
+    .portfolio-overlay a {
+        color: white;
+        background: var(--secondary);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transform: translateY(20px);
+        transition: var(--transition);
+    }
+
+    .portfolio-overlay button.view-all-btn {
+        color: white;
+        background: var(--secondary);
+        padding: 10px 20px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        transform: translateY(20px);
+        transition: var(--transition);
+        margin-top: 10px;
+    }
+
+    .portfolio-overlay button.view-all-btn:hover {
+        background: #d4a200;
+        transform: translateY(15px);
+    }
+
+    .portfolio-item:hover .portfolio-overlay h3,
+    .portfolio-item:hover .portfolio-overlay p,
+    .portfolio-item:hover .portfolio-overlay a,
+    .portfolio-item:hover .portfolio-overlay button.view-all-btn {
+        transform: translateY(0);
+    }
+
+    /* Seksioni Ekipi */
+    .team {
+        padding: 5rem 2rem;
+        background-color: var(--light);
+    }
+
+    .team-container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+    }
+
+    .team-member {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        text-align: center;
+        transition: var(--transition);
+    }
+
+    .team-member:hover {
+        transform: translateY(-10px);
+    }
+
+    .member-img {
+        height: 250px;
+        overflow: hidden;
+    }
+
+    .member-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+
+    .team-member:hover .member-img img {
+        transform: scale(1.1);
+    }
+
+    .member-info {
+        padding: 1.5rem;
+    }
+
+    .member-info h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+        color: var(--primary);
+    }
+
+    .member-info p {
+        color: var(--secondary);
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .member-social {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .member-social a {
+        color: var(--text-light);
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+    }
+
+    .member-social a:hover {
+        background: var(--accent);
+        color: white;
+    }
+
+    /* Seksioni Testimoniale */
+    .testimonials {
+        padding: 5rem 2rem;
+        background-color: white;
+    }
+
+    .testimonials-container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+    }
+
+    .testimonial-slider {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .testimonial-slide {
+        background: var(--light);
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        text-align: center;
+        margin: 0 1rem;
+    }
+
+    .client-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin: 0 auto 1rem;
+        border: 5px solid white;
+    }
+
+    .client-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .client-rating {
+        color: #f1c40f;
+        margin-bottom: 1rem;
+    }
+
+    .client-text {
+        font-style: italic;
+        color: var(--text-light);
+        margin-bottom: 1.5rem;
+    }
+
+    .client-info h4 {
+        font-size: 1.1rem;
+        margin-bottom: 0.3rem;
+        color: var(--primary);
+    }
+
+    .client-info p {
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+
+    /* Seksioni Kontakt */
+    .contact {
+        padding: 5rem 2rem;
+        background-color: var(--light);
+    }
+
+    .contact-container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 3rem;
+    }
+
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .contact-icon {
+        background: var(--accent);
+        color: white;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        flex-shrink: 0;
+    }
+
+    .contact-text h3 {
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+        color: var(--primary);
+    }
+
+    .contact-text p, .contact-text a {
+        color: var(--text-light);
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .contact-text a:hover {
+        color: var(--accent);
+    }
+
+    .contact-form {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-family: inherit;
+        transition: var(--transition);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent);
+    }
+
+    textarea.form-control {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    /* Footer */
+    footer {
+        background: var(--dark);
+        color: white;
+        padding: 3rem 2rem 1rem;
+    }
+
+    .footer-container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .footer-col h3 {
+        font-size: 1.3rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .footer-col h3::after {
+        content: '';
+        position: absolute;
+        width: 50px;
+        height: 2px;
+        background: var(--secondary);
+        bottom: -8px;
+        left: 0;
+    }
+
+    .footer-col p {
+        margin-bottom: 1rem;
+        color: #bdc3c7;
+    }
+
+    .footer-links li {
+        margin-bottom: 0.8rem;
+        list-style: none;
+    }
+
+    .footer-links a {
+        color: #bdc3c7;
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .footer-links a:hover {
+        color: var(--secondary);
+        padding-left: 5px;
+    }
+
+    .footer-social {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .footer-social a {
+        color: white;
+        background: rgba(255, 255, 255, 0.1);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+    }
+
+    .footer-social a:hover {
+        background: var(--secondary);
+        transform: translateY(-5px);
+    }
+
+    .footer-bottom {
+        text-align: center;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        color: #bdc3c7;
+        font-size: 0.9rem;
+    }
+
+    /* Animacione */
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        .about-container {
+            grid-template-columns: 1fr;
+        }
+
+        .about-img {
+            order: -1;
+        }
+
+        .projects-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .mobile-menu-btn {
+            display: block;
+        }
+
+        nav {
+            position: fixed;
+            top: 80px;
+            left: -100%;
+            width: 100%;
+            height: calc(100vh - 80px);
+            background: white;
+            transition: var(--transition);
+            z-index: 999;
+        }
+
+        nav.active {
+            left: 0;
+        }
+
+        nav ul {
+            flex-direction: column;
+            padding: 2rem;
+        }
+
+        nav ul li {
+            margin: 1rem 0;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+        }
+
+        .about-features {
+            grid-template-columns: 1fr;
+        }
+
+        .projects-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .portfolio-grid {
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+    }
+
+    @media (max-width: 576px) {
+        .hero h1 {
+            font-size: 2rem;
+        }
+
+        .hero p {
+            font-size: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+        }
+
+        .portfolio-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .modal-content {
+            margin: 20px auto;
+        }
+
+        .modal-header h2 {
+            font-size: 1.8rem;
+        }
+    }
+    /* Admin Panel - Shto në fund të CSS */
+    .admin-panel {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        z-index: 1002;
+        display: flex;
+        gap: 10px;
+    }
+
+    .admin-btn {
+        background: var(--secondary);
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        font-size: 14px;
+        transition: var(--transition);
+    }
+
+    .admin-btn:hover {
+        background: #d4a200;
+        transform: translateY(-2px);
+    }
+
+    .logout-btn {
+        background: #c0392b !important;
+    }
+</style>
+</html>
+<?php
+// Mbyll lidhjen me databazën
+if (isset($conn) && $conn) {
+    mysqli_close($conn);
+}
+?> 
