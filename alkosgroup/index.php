@@ -578,7 +578,8 @@ require_once 'db_connect.php';
                 <div class="service-content">
                     <h3>Dizajn Arkitektonik</h3>
                     <p>Krijimi i planeve dhe vizatimeve arkitektonike për projekte të ndryshme duke përfshirë banesa, objekte komerciale dhe institucione.</p>
-                    <a href="#" class="read-more">Mëso më shumë <i class="fas fa-arrow-right"></i></a>
+                    <a href="#contact" class="read-more">Mëso më shumë <i class="fas fa-arrow-right"></i></a>
+
                 </div>
             </div>
             <div class="service-card">
@@ -588,7 +589,8 @@ require_once 'db_connect.php';
                 <div class="service-content">
                     <h3>Dizajn i Brendshëm</h3>
                     <p>Planifikimi dhe dizajnimi i hapësirave të brendshme për të krijuar ambiente komode, funksionale dhe estetikisht të këndshme.</p>
-                    <a href="#" class="read-more">Mëso më shumë <i class="fas fa-arrow-right"></i></a>
+                    <a href="#contact" class="read-more">Mëso më shumë <i class="fas fa-arrow-right"></i></a>
+
                 </div>
             </div>
             <div class="service-card">
@@ -598,7 +600,8 @@ require_once 'db_connect.php';
                 <div class="service-content">
                     <h3>Menaxhimi i Projekteve</h3>
                     <p>Menaxhimi i plotë i projekteve të ndërtimit nga koncepti deri në përfundimin përfundimtar duke siguruar cilësinë dhe afatet.</p>
-                    <a href="#" class="read-more">Mëso më shumë <i class="fas fa-arrow-right"></i></a>
+                    <a href="#contact" class="read-more">Mëso më shumë <i class="fas fa-arrow-right"></i></a>
+
                 </div>
             </div>
         </div>
@@ -1139,6 +1142,111 @@ require_once 'db_connect.php';
             });
         });
     </script>
+
+
+    <!-- Project Details Modal -->
+<div id="projectModal" class="marketplace-modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeProjectModal()">&times;</button>
+
+    <div class="modal-header">
+      <h2 id="modalTitle">Projekt</h2>
+      <span id="modalCategory" class="modal-category"></span>
+    </div>
+
+    <div class="modal-body">
+      <div class="project-details-container">
+        <div class="project-main-image">
+          <img id="modalMainImage" src="" alt="Project Image">
+        </div>
+
+        <div class="project-info">
+          <h3 class="project-title" id="modalProjectTitle"></h3>
+          <p class="project-description" id="modalDescription"></p>
+
+          <div class="project-specs">
+            <div class="spec-item"><span class="spec-label">Lokacioni</span><span class="spec-value" id="modalLocation">-</span></div>
+            <div class="spec-item"><span class="spec-label">Sipërfaqja</span><span class="spec-value" id="modalArea">-</span></div>
+            <div class="spec-item"><span class="spec-label">Viti</span><span class="spec-value" id="modalYear">-</span></div>
+            <div class="spec-item"><span class="spec-label">Statusi</span><span class="spec-value" id="modalStatus">-</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-gallery">
+        <h3 class="gallery-title">Foto tjera</h3>
+        <div id="modalGallery" class="gallery-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+async function openProjectDetails(projectId) {
+  try {
+    const res = await fetch('get_project.php?id=' + projectId);
+    const data = await res.json();
+
+    if (!data || !data.ok) {
+      alert(data?.error || 'Projekti nuk u gjet.');
+      return;
+    }
+
+    const p = data.project;
+
+    document.getElementById('modalTitle').textContent = p.title || 'Projekt';
+    document.getElementById('modalProjectTitle').textContent = p.title || '';
+    document.getElementById('modalCategory').textContent = p.category || '';
+    document.getElementById('modalDescription').textContent = p.description || '';
+
+    document.getElementById('modalLocation').textContent = p.location || '-';
+    document.getElementById('modalArea').textContent = p.area ? (p.area + ' m²') : '-';
+    document.getElementById('modalYear').textContent = p.year || '-';
+    document.getElementById('modalStatus').textContent = p.status || '-';
+
+    // Foto kryesore
+    const mainImg = p.mainImage || '';
+    document.getElementById('modalMainImage').src = mainImg;
+
+    // Galeria
+    const gallery = document.getElementById('modalGallery');
+    gallery.innerHTML = '';
+
+    if (Array.isArray(p.images) && p.images.length > 0) {
+      p.images.forEach(obj => {
+        const path = obj.image_path || '';
+        if (!path) return;
+
+        const img = document.createElement('img');
+        img.src = path.startsWith('uploads/') ? path : ('uploads/' + path);
+        img.style.width = '100%';
+        img.style.height = '150px';
+        img.style.objectFit = 'cover';
+        img.style.borderRadius = '10px';
+        gallery.appendChild(img);
+      });
+    }
+
+    document.getElementById('projectModal').style.display = 'block';
+    document.body.style.overflow = 'hidden';
+
+  } catch (e) {
+    console.error(e);
+    alert('Gabim gjatë hapjes së projektit.');
+  }
+}
+
+function closeProjectModal() {
+  document.getElementById('projectModal').style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
+
+document.addEventListener('click', function(e) {
+  const modal = document.getElementById('projectModal');
+  if (modal && e.target === modal) closeProjectModal();
+});
+</script>
+
+
 </body>
 </html>
 <?php
